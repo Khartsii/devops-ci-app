@@ -109,5 +109,7 @@ jobs:
       - name: Push image
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
-          docker push "${IMAGE_NAME}:${GITHUB_SHA}"
-          docker push "${IMAGE_NAME}:latest"
+          set -euo pipefail
+          docker push "${IMAGE_NAME}:${GITHUB_SHA}" | tee push-sha.log
+          docker push "${IMAGE_NAME}:latest" | tee push-latest.log
+          grep -E 'digest: sha256:' push-sha.log push-latest.log
